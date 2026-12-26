@@ -5,7 +5,7 @@
 <p align="center"><strong>The Sky We Share</strong></p>
 
 <p align="center">
-  <img src="docs/images/celestial-2027-preview.png" alt="A simulated galaxy of gold and blue stars forming 2027" width="720" />
+  <img width="308" height="333" alt="Screenshot 2026-12-26 at 22 39 51" src="https://github.com/user-attachments/assets/65be8416-be9a-41a3-acf9-36909b71f598" />
 </p>
 
 <p align="center">
