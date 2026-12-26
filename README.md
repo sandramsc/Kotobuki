@@ -5,7 +5,7 @@
 <p align="center"><strong>The Sky We Share</strong></p>
 
 <p align="center">
-  <img width="300" height="300" alt="Screenshot 2026-12-26 at 22 39 51" src="https://github.com/user-attachments/assets/ea40d11e-903c-4b69-9d4a-9f52d792f14a" />
+  <img width="260" height="300" alt="Screenshot 2026-12-26 at 22 39 51" src="https://github.com/user-attachments/assets/ea40d11e-903c-4b69-9d4a-9f52d792f14a" />
 
 </p>
 
