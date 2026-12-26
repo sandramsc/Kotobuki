@@ -46,7 +46,7 @@ function guard(){if(sequence)return false;if(locked()){lockNote();return false}i
 function refreshCountdown(){
  let p=phase();if(currentPhase!==p){currentPhase=p;const living=p!=='gathering';stage.classList.toggle('countdown',!living);stage.parentElement.classList.toggle('locked',!living);
  $('phaseLabel').textContent=living?'THE ETERNAL SKY':'THE GATHERING';$('clockLabel').textContent=living?'A SKY WE WILL ALWAYS SHARE':'UNTIL OUR NEXT CHAPTER';
- $('digits').classList.toggle('hidden',living);$('clockZone').classList.toggle('hidden',living);$('revealBtn').classList.toggle('hidden',!living);$('skyMode').textContent=living?'GRAVITY ACTIVE':'AWAITING MIDNIGHT';
+ $('digits').classList.toggle('hidden',living);$('clockZone').classList.toggle('hidden',living);$('skyMode').textContent=living?'GRAVITY ACTIVE':'AWAITING MIDNIGHT';
  $('discoverHint').textContent=living?'Meet someone unexpected':'Opens January 1';$('gatherHint').textContent=living?'See all of us as one':'Opens January 1';$('searchControlHint').textContent=living?'Find a particular light':'Opens January 1';
  pointer.on=false;pointer.down=false;closeProfile();if(!living){$('loginGate').classList.add('hidden');gatherUntil=0;zoom=1;if(SERVER)resetAnonymous(globalStats?.stars??(DEMO?2000:0));}
  layout();if(living&&SERVER)loadSky();if(living&&$('lockedDialog').open)$('lockedDialog').close();
@@ -285,7 +285,7 @@ function showProfile(i){let s=stars[i];if(!s)return;let mine=i===ME;const p=$('p
 function discover(){if(!guard()||stars.length<2)return;let others=stars.filter(s=>s.i!==ME),visible=others.filter(s=>s.discoverable),pool=visible.length?visible:others,unseen=pool.filter(s=>!state.discovered.includes(s.i));if(unseen.length)pool=unseen;selectStar(pool[Math.floor(Math.random()*pool.length)].i)}
 function closeProfile(){ $('profile').classList.add('hidden');selected=-1;focusUntil=0 }
 $('findBtn').onclick=()=>selectStar(ME);$('countdownFind').onclick=lockNote;$('discoverBtn').onclick=discover;$('nextStar').onclick=discover;$('closeProfile').onclick=closeProfile;
-$('gatherBtn').onclick=()=>{if(!guard())return;closeProfile();gatherUntil=performance.now()+6500;notify(fmt(N)+' lights. One shared tomorrow.')};
+$('gatherBtn').onclick=startReveal;
 function setZoom(z){if(!guard())return;zoom=Math.max(.65,Math.min(2.1,z));$('resetZoom').textContent=zoom.toFixed(1).replace('.0','')+'×';$('zoomOut').disabled=zoom<=.65;$('zoomIn').disabled=zoom>=2.1}
 $('zoomOut').onclick=()=>setZoom(zoom-.2);$('zoomIn').onclick=()=>setZoom(zoom+.2);$('resetZoom').onclick=()=>setZoom(1);
 function motionButton(){$('motionBtn').textContent=paused?'▷':'Ⅱ';$('motionBtn').title=paused?'Resume animation':'Pause animation';$('motionBtn').setAttribute('aria-label',$('motionBtn').title)}
@@ -297,7 +297,7 @@ $('searchBtn').onclick=()=>{if(!guard())return;$('searchDialog').showModal();$('
 function startReveal(){if(sequence)return;if(locked()){lockNote();return}closeProfile();gatherUntil=0;pointer.on=false;sequence={start:performance.now(),lastText:''};stage.classList.add('playing');$('cinematic').classList.remove('hidden');for(let id of ['intro','clock','orbitControls','starHint','skyTop'])$(id).classList.add('hidden');for(let id of ['discoverBtn','gatherBtn','searchBtn'])$(id).disabled=true}
 function updateNarration(t){const text=t<4?'Some of us arrived years ago.':t<8?'Some of us only just found our way here.':t<12?'Some shine loudly. Others shine quietly.':t<20?'But every light belongs to this sky.':'Happy New Year, Black Python Devs.';if(sequence&&sequence.lastText!==text){$('narration').textContent=text;sequence.lastText=text}}
 function finishReveal(){sequence=null;stage.classList.remove('playing');$('cinematic').classList.add('hidden');for(let id of ['intro','clock','orbitControls','starHint','skyTop'])$(id).classList.remove('hidden');for(let id of ['discoverBtn','gatherBtn','searchBtn'])$(id).disabled=false;notify('Happy New Year, Black Python Devs. ✧')}
-$('revealBtn').onclick=startReveal;$('skipBtn').onclick=finishReveal;$('previewReveal').onclick=async()=>{$('deskDialog').close();state.phase='living';refreshCountdown();if(SERVER&&!loggedIn)await loadSky();startReveal()};
+$('skipBtn').onclick=finishReveal;$('previewReveal').onclick=async()=>{$('deskDialog').close();state.phase='living';refreshCountdown();if(SERVER&&!loggedIn)await loadSky();startReveal()};
 function snapshot(){const img=document.createElement('canvas');img.width=1600;img.height=900;let g=img.getContext('2d');g.fillStyle='#060914';g.fillRect(0,0,1600,900);
  // A consistent panorama for daily Discord snapshots, independent of screen shape and interactions.
  const x=800,y=405,r=390,gr=g.createRadialGradient(x,y,0,x,y,650);gr.addColorStop(0,'#27324e');gr.addColorStop(.24,'#162039');gr.addColorStop(1,'#060914');g.fillStyle=gr;g.fillRect(0,0,1600,900);

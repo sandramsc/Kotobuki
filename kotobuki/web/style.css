@@ -89,3 +89,11 @@
 .profile.has-converse .profile-actions{gap:7px}
 .profile.has-converse .text-button{margin-top:11px}
 .profile.has-converse .converse-pane{gap:7px;padding:10px 8px}
+
+/* Convergence control: single cinematic entrance */
+.stage:not(.countdown) .clock{display:none!important}
+.controlbar .convergence-control{background:#29241c;color:#f5dca5;box-shadow:inset 0 0 0 1px #b89a5b}
+.controlbar .convergence-control:not(:disabled):hover{background:#393024;box-shadow:inset 0 0 0 1px #e9c986}
+.controlbar .convergence-control .control-icon{background:#d7b36a12;border-color:#b89a5b;color:#f5dca5}
+.controlbar .convergence-control small{color:#d7c6a2}
+.experience.locked .controlbar .convergence-control{background:#181b24;color:#d7d2c8;box-shadow:none}
