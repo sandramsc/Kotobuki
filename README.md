@@ -32,11 +32,13 @@
 
 ## Who is Kotobuki?
 
-Kotobuki turns a Discord channel into a doorway to a living galaxy. Every eligible community member is represented by a star, whether they have been part of Black Python Devs for years or have only just arrived. No introductions, location details, written resolutions or public participation are required to belong to the sky.
+Kotobuki turns a Discord channel into a doorway to a living galaxy. Every eligible community member is represented by a star, whether they have been part of Black Python Devs for years or have only just arrived. No introductions, location details, written resolutions are required to belong to the sky.
 
 Created for the transition into 2027, **The Sky We Share** begins as a rotating New Year countdown. At midnight in the campaign's configured time zone, the sky becomes an interactive space where members can find their own star, discover another member, exchange a wave or light, and turn a mutual connection into a real conversation in Discord.
 
-The project is a Discord bot **and** an embedded Activity. The experience opens inside Discord; a locally hosted Python web service supplies the interactive page and its APIs. The campaign was prepared against a real directory of 1,226 eligible stars; that count is dynamic, not a hard-coded community size. The illustration above is a simulated design preview, not live campaign statistics.
+The project is a Discord bot **and** an embedded Activity. The experience opens inside Discord; a locally hosted Python web service supplies the interactive page and its APIs. The campaign was prepared against a real directory of 1,226 eligible stars; that count is dynamic, not a hard-coded community size. The illustration below is a simulated design preview, not live campaign statistics.
+
+<img width="1709" height="1066" alt="Screenshot 2026-12-26 at 19 57 29" src="https://github.com/user-attachments/assets/74aa1663-d1bb-4a5e-a848-71beb00202c4" />
 
 ---
 
@@ -46,16 +48,15 @@ The project is a Discord bot **and** an embedded Activity. The experience opens 
 
 - A single reusable campaign announcement in `#countdown-to-2027` with an **Enter the Kotobuki universe** button.
 - An animated, rotating galaxy and a live countdown to 1 January 2027.
-- Each eligible non-bot, non-pending member has a stable star; no country or flag is needed.
+- Each eligible non-bot, non-pending member has a stable star.
 - Profile discovery, social actions and identity-based features are locked until midnight, including at the server API level.
 - A friendly countdown message when a member tries to interact too early.
-- No mass mentions, scheduled individual invitations or unsolicited direct messages.
 
 ### The Eternal Sky · A new chapter
 
 | Interaction | What it does |
 |---|---|
-| Find my star | Locate your star and see your Discord identity and private interaction statistics |
+| Find my star | Locate your star and see your Discord identity  |
 | Awaken my star | Illuminate your own light in the shared sky |
 | Discover a star | Meet another member by exploring the galaxy |
 | Search the sky | Find a discoverable member by name, handle or star number |
@@ -65,7 +66,7 @@ The project is a Discord bot **and** an embedded Activity. The experience opens 
 
 Move the pointer across the galaxy to attract nearby stars into temporary clusters. Click or tap a star to discover it after the unlock. Zoom, pause the animation or toggle the optional soundtrack to explore at your own pace. The soundtrack is **Midnight Bounce · Groovin’ into ’27**, with playback controlled by each visitor.
 
-During the convergence, lights gather into **2027**, reshape into the community's branding and then return to the sky. The official community logo can be supplied as `kotobuki/assets/logo.png`; otherwise the animation falls back to BPD lettering.
+During the convergence, lights gather into **2027**, reshape into the community's branding and then return to the sky.
 
 > Some of us arrived years ago.  
 > Some of us only just found our way here.  
@@ -82,7 +83,6 @@ A wave is an invitation to connect, not a requirement to write a message. When t
 - Members select **Take conversation to Discord** to publish their question in `#kotobuki-converse`. The card explains the attribution and notification behaviour before sharing.
 - Both participants can be named if the partner's wave supplied the appropriate sharing notice and consent. The original wave sender may receive one notification if the campaign enables it and the sender consented. Older or non-consenting waves do not identify their partner publicly.
 - Conversation questions are addressed to the connected pair, encouraging them to start a genuine discussion. No responses need to be written in the Activity itself.
-- A channel-wide throttle limits bursts of starter posts. Ambiguous sends are not blindly retried.
 
 An illustrative question (the names below are fictional):
 
@@ -145,7 +145,7 @@ Members enter using the announcement button and use the controls inside the Acti
 | Command / mode | Description |
 |---|---|
 | `/kotobuki preview phase:` | Privately preview the Gathering or New Year's announcement (does not change live time) |
-| Local demo | 2,000 simulated stars and a campaign desk without Discord credentials |
+| Local demo | 1226 simulated stars and a campaign desk without Discord credentials |
 | Private test-server early unlock | Real test accounts in an explicitly configured small test server |
 | Operator rehearsal | Preview the unlocked Activity with an isolated rehearsal database |
 
