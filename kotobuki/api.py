@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse, RedirectResponse, Response, JSONResp
 from pydantic import BaseModel
 from .config import Config
 from .store import Store, StoreError
+from . import converse
 
 WEB = Path(__file__).parent / "web"
 DISCORD = "https://discord.com/api/v10"
@@ -80,6 +81,8 @@ def create_app(cfg: Config, store: Store):
         if number is None: raise HTTPException(401,"Sign in with Discord.")
         return number
 
+    converse_channel = converse.register(app,cfg,store,protect_post,require_open,member)
+
     @app.get("/")
     async def index(): return FileResponse(WEB/"index.html")
     @app.get("/style.css")
@@ -112,7 +115,7 @@ def create_app(cfg: Config, store: Store):
     async def settings_js():
         # No secrets; configuration emitted by server. The standalone static
         # version explicitly defaults to simulated demo mode.
-        return Response("window.KOTOBUKI_CONFIG="+json.dumps({"demo":cfg.demo,"server":True,"activity":cfg.activity,"client_id":cfg.client_id,"test_open":cfg.test_open,"timezone":str(cfg.timezone),"server_now":int(time.time()*1000),
+        return Response("window.KOTOBUKI_CONFIG="+json.dumps({"demo":cfg.demo,"server":True,"converse_enabled":bool(converse_channel),"converse_notify_sender":converse.notify_sender_enabled(),"activity":cfg.activity,"client_id":cfg.client_id,"test_open":cfg.test_open,"timezone":str(cfg.timezone),"server_now":int(time.time()*1000),
                         "target":int(cfg.target.timestamp()*1000),"end":int(cfg.end.timestamp()*1000)})+";",
                         media_type="application/javascript")
     @app.get("/api/config")

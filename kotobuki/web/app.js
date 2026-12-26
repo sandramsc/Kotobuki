@@ -12,6 +12,7 @@ let state;
 if(STATIC){try{state=JSON.parse(localStorage.getItem('kotobuki-2027-v3'))}catch{}}
 if(!state||!Array.isArray(state.discovered)) state={awakened:false,discovered:[],waved:[],light:[],connected:[],phase:'auto',tz:'Europe/Berlin'};
 state.waved??=[];state.light??=[];state.connected??=[];state.incoming=[];state.discoverable=DEMO;state.phase='auto';if(SERVER)state.tz=SETTINGS.timezone||'Europe/Berlin';
+let conversationPrompts=Object.create(null),nextIncoming=null;
 function save(){if(STATIC){try{localStorage.setItem('kotobuki-2027-v3',JSON.stringify(state))}catch{}}updateStats()}
 let stars=Array.from({length:N},(_,i)=>{
  const rr=Math.pow(random(),.74),a=(i%5)*TAU/5+(random()-.5)*(.35+rr*.46)+rr*5.7;
@@ -131,7 +132,7 @@ function seededStar(m,i){
  return {...m,i,name:m.name||(m.mine?'Your star':'Quiet star '+String(m.number).padStart(4,'0')),handle:m.handle||'',r:rr,a,z:(rand()-.5)*(.09+rr*.12),size:.36+rand()**3*1.3,tw:rand()*TAU,drift:rand(),warm:rr<.33||rand()<.11,bright:rand()<.12,x:0,y:0,vx:0,vy:0,tx:0,ty:0};
 }
 function resetAnonymous(count){
- if(STATIC)return;loggedIn=false;ME=-1;myStats=null;closeProfile();state.connected=[];state.light=[];state.incoming=[];state.waved=[];state.discovered=[];state.awakened=false;
+ if(STATIC)return;loggedIn=false;ME=-1;myStats=null;conversationPrompts=Object.create(null);nextIncoming=null;closeProfile();state.connected=[];state.light=[];state.incoming=[];state.waved=[];state.discovered=[];state.awakened=false;
  $('logoutBtn').classList.add('hidden');
  count=Math.max(0,Math.min(10000,count||0));if(stars.length!==count||stars.some(s=>!s.id.startsWith('anon-'))){
  stars=Array.from({length:count},(_,i)=>seededStar({id:'anon-'+i,number:i+1,name:null,discoverable:false},i));
@@ -147,7 +148,7 @@ function applySky(data){
  else for(let i=0;i<stars.length;i++){let m=data.stars[i];Object.assign(stars[i],{name:m.name||(m.mine?'Your star':'Quiet star '+String(m.number).padStart(4,'0')),handle:m.handle||'',avatar:m.avatar,discoverable:m.discoverable,glow:m.glow})}
  const index=new Map(stars.map(s=>[s.id,s.i]));ME=index.get(data.me)??-1;state.awakened=data.awakened;state.discoverable=data.discoverable;
  for(let k of ['discovered','waved','light','incoming','connected'])state[k]=(data[k]||[]).map(id=>index.get(id)).filter(i=>i!==undefined);
- myStats=data.my_stats||null;globalStats=data.stats;loggedIn=true;$('loginGate').classList.add('hidden');if(!DEMO)$('logoutBtn').classList.remove('hidden');
+ myStats=data.my_stats||null;conversationPrompts=data.conversations||Object.create(null);nextIncoming=index.get(data.next_wave)??null;globalStats=data.stats;loggedIn=true;$('loginGate').classList.add('hidden');if(!DEMO)$('logoutBtn').classList.remove('hidden');
  updateStats();if(selected>=0&&!sequence)showProfile(selected);
 }
 function requireLogin(message,show=false){
@@ -168,7 +169,7 @@ async function loadSky(retry=false){
 let busy=false;
 async function sendAction(action,target,enabled){
  if(busy){notify('Give the stars a moment…');return false}if(!guard())return false;busy=true;
- try{const response=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Kotobuki-Request':'1',...previewHeaders()},body:JSON.stringify({action,target:target===undefined?null:stars[target]?.id,enabled:enabled===undefined?null:enabled})});
+ try{const response=await fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json','X-Kotobuki-Request':'1',...previewHeaders()},body:JSON.stringify({action,target:target===undefined?null:stars[target]?.id,enabled:enabled===undefined?null:enabled,nonce:action==='wave'?(SETTINGS.converse_notify_sender?'pair-share-notify-v1':'pair-share-v1'):null})});
  if(response.status===401){
    if(embeddedActivity()){
      window.KotobukiActivity.clear();requireLogin();loadSky(true);
@@ -184,20 +185,101 @@ async function sendAction(action,target,enabled){
 function notify(msg){clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').classList.remove('hidden');toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3500)}
 function addUnique(key,i){if(!state[key].includes(i)){state[key].push(i);save();return true}return false}
 function button(label,fn,primary=false,disabled=false){const b=document.createElement('button');b.textContent=label;b.className=primary?'primary':'subtle';b.disabled=disabled;b.addEventListener('click',fn);return b}
-function selectStar(i,record=true){if(!guard()||!stars[i])return;selected=i;focusUntil=performance.now()+2400;gatherUntil=0;pointer.on=false;if(i!==ME&&record){if(STATIC)addUnique('discovered',i);else if(!state.discovered.includes(i))sendAction('discover',i)}showProfile(i)}
-function showProfile(i){let s=stars[i];if(!s)return;let mine=i===ME;const p=$('profile');p.classList.remove('hidden');$('profileLabel').textContent=mine?'YOUR PLACE IN THE UNIVERSE':'CELESTIAL ENCOUNTER';$('profileName').textContent=s.name;$('profileHandle').textContent=(s.handle?s.handle+' · ':'')+'Star '+String(s.number).padStart(4,'0');$('avatar').replaceChildren();$('avatar').textContent=mine?'✦':s.discoverable?s.name.split(' ').map(x=>x[0]).slice(0,2).join(''):'✧';if(s.avatar&&s.avatar.startsWith('https://cdn.discordapp.com/')){let img=document.createElement('img');img.src=window.KotobukiActivity?window.KotobukiActivity.avatar(s.avatar):s.avatar;img.alt='';$('avatar').replaceChildren(img)}$('avatar').style.background='linear-gradient(145deg,'+colors[i%colors.length]+',#182238)';$('profileDescription').textContent=mine?(state.awakened?'The sky is a little brighter because you stopped by.':'Out of thousands of lights, this one is yours. No words needed.'):DEMO?'Your paths have crossed in the BPD universe. This is a simulated community member.':s.discoverable?'Your paths have crossed in the BPD universe.':'This light is keeping its identity private, and still belongs to our sky.';
+function selectStar(i,record=true){if(!guard()||!stars[i])return;if(selected!==i)$('profile').scrollTop=0;selected=i;focusUntil=performance.now()+2400;gatherUntil=0;pointer.on=false;if(i!==ME&&record){if(STATIC)addUnique('discovered',i);else if(!state.discovered.includes(i))sendAction('discover',i)}showProfile(i)}
+let converseSharing=false;
+function converseEmbedded(){return SERVER&&!DEMO&&!!window.KotobukiActivity}
+async function openConverseMessage(url){
+ if(!/^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(url||'')){notify('The conversation link is not available yet.');return}
+ try{
+  if(converseEmbedded()){
+   const opened=await window.KotobukiActivity.openDiscordMessage(url);
+   if(opened===false)notify('Your question is shared. Open the conversation whenever you are ready.');
+  }else window.open(url,'_blank','noopener,noreferrer');
+ }catch{notify('Your question is shared in #kotobuki-converse. Use Open the conversation to try again.')}
+}
+async function shareConverse(i){
+ if(!guard()||!stars[i])return;
+ if(busy){notify('Give the stars a moment…');return}
+ const key=stars[i].id, own=stars[ME]?.id, info=conversationPrompts[key];
+ if(!info)return;
+ if(info.state==='posted'){await openConverseMessage(info.message_url);return}
+ if(info.state!=='ready'||!SETTINGS.converse_enabled||DEMO)return;
+ busy=true;converseSharing=true;
+ if(selected===i)showProfile(i);
+ try{
+  const response=await fetch('/api/converse',{method:'POST',
+   headers:{'Content-Type':'application/json','X-Kotobuki-Request':'1',...previewHeaders()},
+   body:JSON.stringify({target:key})});
+  if(response.status===401){
+   if(converseEmbedded()){window.KotobukiActivity.clear();requireLogin();loadSky(true);}
+   else requireLogin('Your session expired. Please sign in again.',true);
+   return;
+  }
+  if(response.status===423){lockNote();return}
+  let data;
+  try{data=await response.json()}catch{
+   notify('Conversation request returned HTTP '+response.status+'. Check the private channel and server log.');
+   await loadSky();return;
+  }
+  if(!response.ok){notify(typeof data.detail==='string'?data.detail:'Could not share the conversation (HTTP '+response.status+').');await loadSky();return}
+  if(!loggedIn||stars[ME]?.id!==own)return;
+  conversationPrompts[key]=data;
+  notify('Your conversation starter is shared in Discord.');
+  if(data.state==='posted'){
+   if(nextIncoming===i)nextIncoming=null;
+   await loadSky();
+   await openConverseMessage(data.message_url);
+  }
+ }catch{notify('Could not confirm the share. Check the conversation channel before trying again.');await loadSky()}
+ finally{busy=false;converseSharing=false;if(selected>=0&&!sequence)showProfile(selected)}
+}
+function renderConverse(actions,i){
+ const info=conversationPrompts[stars[i].id];
+ if(!info){
+  if(!DEMO){const p=document.createElement('p');p.className='handle';p.textContent='✧ Connected · you have both waved';actions.append(p)}
+  return;
+ }
+ const pane=document.createElement('div');pane.className='converse-pane';
+ const title=document.createElement('p');title.className='converse-title';title.textContent='Two stars, one connection.';
+ const prompt=document.createElement('p');prompt.className='converse-question';prompt.textContent=info.prompt;
+ pane.append(title,prompt);
+ const note=document.createElement('p');note.className='converse-note';
+ if(info.state==='posted'){
+  pane.append(button('Open the conversation',()=>openConverseMessage(info.message_url),true));
+  note.textContent='This question is shared in Discord. Everyone is welcome to join.';
+ }else if(info.state==='reserved'||info.state==='uncertain'){
+  note.textContent='This question may already be shared. Check the conversation channel before retrying.';
+ }else if(DEMO){
+  note.textContent='Preview only. No Discord message will be sent.';
+ }else if(!SETTINGS.converse_enabled){
+  note.textContent='The conversation channel is not configured for this mode yet.';
+ }else {
+  pane.append(button('✦ Take conversation to Discord',()=>shareConverse(i),true,converseSharing));
+  note.textContent=info.partner_named
+   ?(SETTINGS.test_open?'Shares both names in the rehearsal channel. No test pings.':(SETTINGS.converse_notify_sender&&info.partner_notifiable?'Shares both names and notifies your partner once in #kotobuki-converse.':'Shares both names in #kotobuki-converse. No pings.'))
+   :'Shares your name only in #kotobuki-converse; your partner has not agreed to public attribution.';
+ }
+ pane.append(note);actions.append(pane);
+}
+
+function showProfile(i){let s=stars[i];if(!s)return;let mine=i===ME;const p=$('profile');p.classList.toggle('has-converse',!mine&&!!conversationPrompts[s.id]&&state.connected.includes(i));p.classList.remove('hidden');$('profileLabel').textContent=mine?'YOUR PLACE IN THE UNIVERSE':'CELESTIAL ENCOUNTER';$('profileName').textContent=s.name;$('profileHandle').textContent=(s.handle?s.handle+' · ':'')+'Star '+String(s.number).padStart(4,'0');$('avatar').replaceChildren();$('avatar').textContent=mine?'✦':s.discoverable?s.name.split(' ').map(x=>x[0]).slice(0,2).join(''):'✧';if(s.avatar&&s.avatar.startsWith('https://cdn.discordapp.com/')){let img=document.createElement('img');img.src=window.KotobukiActivity?window.KotobukiActivity.avatar(s.avatar):s.avatar;img.alt='';$('avatar').replaceChildren(img)}$('avatar').style.background='linear-gradient(145deg,'+colors[i%colors.length]+',#182238)';$('profileDescription').textContent=mine?(state.awakened?'The sky is a little brighter because you stopped by.':'Out of thousands of lights, this one is yours. No words needed.'):DEMO?'Your paths have crossed in the BPD universe. This is a simulated community member.':s.discoverable?'Your paths have crossed in the BPD universe.':'This light is keeping its identity private, and still belongs to our sky.';
+ if(!mine&&!DEMO&&s.discoverable&&state.discoverable&&!state.waved.includes(i)){
+  $('profileDescription').textContent=SETTINGS.converse_notify_sender
+   ?'A mutual wave lets either of you share both names in #kotobuki-converse and notify their partner once.'
+   :'A mutual wave lets either of you share both names in #kotobuki-converse. No pings.';
+ }
  let actions=$('profileActions');actions.replaceChildren();
  if(mine){actions.append(button(state.awakened?'✓ Your star is awakened':'✦ Awaken my star',async()=>{if(STATIC){state.awakened=true;save();showProfile(i)}else if(!await sendAction('awaken'))return;notify('Your light is part of our sky.')},true,state.awakened));
- let counts=document.createElement('div');counts.className='profile-counts';for(let [label,value] of [['Waves received',myStats?.waves_received??state.connected.length],['Connections',myStats?.connections??state.connected.length]]){let div=document.createElement('div'),b=document.createElement('b'),caption=document.createElement('small');b.textContent=fmt(value);caption.textContent=label;div.append(b,caption);counts.append(div)}actions.append(counts);
+ let counts=document.createElement('div');counts.className='profile-counts';for(let [label,value] of [[(myStats?.waves_received??state.connected.length)>1?'Waves received':'Wave received',myStats?.waves_received??state.connected.length],['Connections',myStats?.connections??state.connected.length]]){let div=document.createElement('div'),b=document.createElement('b'),caption=document.createElement('small');b.textContent=fmt(value);caption.textContent=label;div.append(b,caption);counts.append(div)}actions.append(counts);
  if(!DEMO){actions.append(button(state.discoverable?'Keep my identity private':'Make my star visible again',async()=>{if(await sendAction('visibility',undefined,!state.discoverable))notify(state.discoverable?'Your name is now discoverable by verified BPD members.':'Your star remains; your identity is private.')}));
  }
- if(state.incoming.length){let incoming=document.createElement('div');incoming.className='incoming';incoming.textContent='Waves received';for(let j of state.incoming){if(!stars[j])continue;incoming.append(button('✧ '+stars[j].name+(state.connected.includes(j)?' · connected':''),()=>selectStar(j)))}actions.append(incoming)}
+ if(nextIncoming!==null&&stars[nextIncoming]){const j=nextIncoming;let incoming=document.createElement('div');incoming.className='incoming';incoming.textContent='Wave received';incoming.append(button('✧ '+stars[j].name+(state.connected.includes(j)?' · connected':''),()=>selectStar(j)));actions.append(incoming)}
  }
  else if(DEMO||s.discoverable){
  if(!DEMO&&!state.discoverable){actions.append(button('Make my private star visible',()=>selectStar(ME),true));}
  else{actions.append(button(state.waved.includes(i)?'✓ Wave sent':state.incoming.includes(i)?'👋 Wave back':'👋 Send a wave',async()=>{if(STATIC){if(!addUnique('waved',i))return;showProfile(i)}else if(!await sendAction('wave',i))return;notify(state.connected.includes(i)?'A constellation has formed between your stars.':'Your wave has been sent.')},true,state.waved.includes(i)),button(state.light.includes(i)?'✓ Light sent':'✧ Send some light',async()=>{if(STATIC){if(!addUnique('light',i))return;showProfile(i)}else if(!await sendAction('light',i))return;notify('You left a little light in their sky.')},false,state.light.includes(i)));
  if(DEMO&&state.waved.includes(i))actions.append(button(state.connected.includes(i)?'✓ Connection formed':'Simulate a wave back',async()=>{if(STATIC){if(addUnique('connected',i)){showProfile(i)}else return}else if(!await sendAction('demo_wave_back',i))return;notify('A constellation has formed between your stars.')},false,state.connected.includes(i)));
- if(!DEMO&&state.connected.includes(i)){let p=document.createElement('p');p.className='handle';p.textContent='✧ Connected · you have both waved';actions.append(p)}
+ if(state.connected.includes(i))renderConverse(actions,i);
  }}
 }
 function discover(){if(!guard()||stars.length<2)return;let others=stars.filter(s=>s.i!==ME),visible=others.filter(s=>s.discoverable),pool=visible.length?visible:others,unseen=pool.filter(s=>!state.discovered.includes(s.i));if(unseen.length)pool=unseen;selectStar(pool[Math.floor(Math.random()*pool.length)].i)}

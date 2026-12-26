@@ -53,6 +53,14 @@
         throw error;
       }
     },
+    async openDiscordMessage(url) {
+      if (!/^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(url)) {
+        throw new Error("Invalid Discord conversation link.");
+      }
+      const sdk = await getSdk();
+      const result = await sdk.commands.openExternalLink({url});
+      return result?.opened;
+    },
     avatar(url) {
       return url.startsWith('https://cdn.discordapp.com/') ? '/discord-cdn/'+url.slice('https://cdn.discordapp.com/'.length) : '';
     }

@@ -5,6 +5,7 @@ import hmac
 import sqlite3
 import time
 from pathlib import Path
+from . import converse
 
 class StoreError(Exception):
     pass
@@ -64,6 +65,7 @@ class Store:
             if not db.execute("SELECT 1 FROM settings WHERE key='default_discovery_v1'").fetchone():
                 db.execute("INSERT OR IGNORE INTO hidden_profiles SELECT number FROM members WHERE visited=1 AND discoverable=0")
                 db.execute("INSERT INTO settings VALUES ('default_discovery_v1','1')")
+            converse.initialize(db)
     def star_key(self, discord_id):
         return hmac.new(self.secret, ("star:" + str(discord_id)).encode(), hashlib.sha256).hexdigest()[:32]
     def _ensure(self, db, discord_id):
@@ -165,6 +167,8 @@ class Store:
                     "incoming":ids("SELECT m.star_key FROM waves w JOIN members m ON m.number=w.sender WHERE w.receiver=? AND m.active=1 AND m.discoverable=1"),
                     "connected":ids("""SELECT m.star_key FROM waves w JOIN waves b ON b.sender=w.receiver AND b.receiver=w.sender
                                        JOIN members m ON m.number=w.receiver WHERE w.sender=? AND m.active=1 AND m.discoverable=1"""),
+                    "conversations":converse.view(db,member,self.guild),
+                    "next_wave":converse.next_wave(db,member),
                     "my_stats":{
                         "waves_received":db.execute("SELECT count(*) FROM waves WHERE receiver=?",(member,)).fetchone()[0],
                         "waves_sent":db.execute("SELECT count(*) FROM waves WHERE sender=?",(member,)).fetchone()[0],
@@ -190,6 +194,7 @@ class Store:
                     db.execute("DELETE FROM hidden_profiles WHERE member=?", (member,))
                 else:
                     db.execute("INSERT OR IGNORE INTO hidden_profiles VALUES (?)", (member,))
+                    db.execute("DELETE FROM conversation_wave_consent WHERE sender=?", (member,))
             elif action in ("discover","wave","light"):
                 other=db.execute("SELECT * FROM members WHERE star_key=? AND active=1",(target,)).fetchone()
                 if not other or other["number"]==member: raise StoreError("Choose another star.")
@@ -199,6 +204,9 @@ class Store:
                     if not me["discoverable"] or not other["discoverable"]: raise StoreError("One of these stars is private.")
                     table="waves" if action=="wave" else "lights"
                     db.execute(f"INSERT OR IGNORE INTO {table} VALUES (?,?)",(member,other["number"]))
+                    if action=="wave":
+                        converse.record_wave_consent(db,member,other["number"],nonce)
+                        converse.ensure(db,member,other["number"])
             else: raise StoreError("Unknown action.")
         return self.sky(member)
     def save_snapshot(self, day, artwork, stats):
@@ -237,4 +245,5 @@ class Store:
             if not db.execute("SELECT 1 FROM waves WHERE sender=? AND receiver=?",(member,other["number"])).fetchone():
                 raise StoreError("Send a wave first.")
             db.execute("INSERT OR IGNORE INTO waves VALUES (?,?)",(other["number"],member))
+            converse.ensure(db,member,other["number"])
         return self.sky(member)
