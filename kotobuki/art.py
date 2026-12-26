@@ -1,47 +1,100 @@
-"""Render a 1600×900 campaign snapshot; no member names appear in public artwork."""
+"""Render a 1600×900 celestial 2027 campaign snapshot without member names."""
 from io import BytesIO
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 import hashlib
-import math
 import random
 
 SIZE=(1600,900)
 GOLD=(235,201,141)
-def font(size, serif=False):
-    candidates = [
-        Path(__file__).parent/"assets"/("DejaVuSerif.ttf" if serif else "DejaVuSans.ttf"),
-        Path("/System/Library/Fonts/Supplemental")/("Georgia.ttf" if serif else "Arial.ttf"),
-        "DejaVuSerif.ttf" if serif else "DejaVuSans.ttf"
-    ]
+
+
+def font(size, serif=False, bold=False):
+    family = 'DejaVuSerif' if serif else 'DejaVuSans'
+    filename = family + ('-Bold' if bold else '') + '.ttf'
+    mac = ('Georgia' if serif else 'Arial') + (' Bold' if bold else '') + '.ttf'
+    candidates = [Path(__file__).parent/'assets'/filename,
+                  Path('/System/Library/Fonts/Supplemental')/mac,
+                  filename]
     for path in candidates:
-        try:return ImageFont.truetype(str(path),size)
-        except OSError:pass
+        try:
+            return ImageFont.truetype(str(path),size)
+        except OSError:
+            pass
     return ImageFont.load_default(size=size)
 
-def snapshot(stars, stats, phase, day, preview=False):
-    img=Image.new("RGB",SIZE,"#060914")
-    glow=Image.new("RGB",SIZE,"#060914");g=ImageDraw.Draw(glow)
-    g.ellipse((340,165,1260,645),fill="#202b46");g.ellipse((630,300,970,520),fill="#59452d")
-    glow=glow.filter(ImageFilter.GaussianBlur(105));img=Image.blend(img,glow,.75);d=ImageDraw.Draw(img)
-    rng=random.Random(2027)
-    for _ in range(430):
-        x,y=rng.uniform(40,1560),rng.uniform(40,860)
-        d.ellipse((x,y,x+1,y+1),fill=(83,105,145))
+
+def year_mask():
+    """Use the same bold serif numeral silhouette as the web convergence."""
+    mask=Image.new('L',SIZE)
+    d=ImageDraw.Draw(mask)
+    for size in range(430,79,-10):
+        f=font(size,True,True)
+        left,top,right,bottom=d.textbbox((0,0),'2027',font=f)
+        if right-left<=1200 and bottom-top<=365:
+            break
+    x=800-(right-left)/2-left
+    y=423-(bottom-top)/2-top
+    d.text((round(x),round(y)),'2027',font=f,fill=255)
+    return mask
+
+
+def celestial_year(img,stars):
+    mask=year_mask()
+    # Soft light within the outline, not a second set of member stars.
+    halo=mask.filter(ImageFilter.GaussianBlur(23)).point(lambda v:round(v*.13))
+    img=Image.composite(Image.new('RGB',SIZE,(89,94,129)),img,halo)
+    pixels=mask.load()
+    points=[(x,y) for y in range(205,641,6) for x in range(175,1426,6) if pixels[x,y]>175]
+    if not points:
+        return img
+    random.Random(2027).shuffle(points)
+    glows=Image.new('RGB',SIZE);gd=ImageDraw.Draw(glows)
+    core=Image.new('RGBA',SIZE);d=ImageDraw.Draw(core)
+    # One luminous point per real eligible member. Star keys never appear as text.
     for index,(key,awakened) in enumerate(stars):
         r=random.Random(int(hashlib.sha256(key.encode()).hexdigest()[:16],16))
-        radius=r.random()**.74; angle=index%5*math.tau/5+(r.random()-.5)*(.35+radius*.46)+radius*5.7
-        x=800+math.cos(angle)*radius*550; y=410+math.sin(angle)*radius*270+(r.random()-.5)*65
-        size=.6+r.random()**3*1.7+(1 if awakened else 0)
-        color=GOLD if awakened or radius<.33 else (169,188,225)
-        d.ellipse((x-size,y-size,x+size,y+size),fill=color)
-    d.rectangle((35,35,1565,865),outline="#76664c",width=1)
-    def text(line,y,f,fill): d.text((800,y),line,font=f,anchor="mm",fill=fill)
-    text("B L A C K   P Y T H O N   D E V S",79,font(18),GOLD)
-    text("A E T H E R",139,font(60,True),"#f3e5c7")
-    text("The Sky We Share",189,font(24,True),GOLD)
-    text("Every light belongs to this sky." if phase=="gathering" else "Happy New Year, Black Python Devs.",699,font(36,True),"#f3e5c7")
+        x,y=points[index%len(points)]
+        x+=r.uniform(-2,2);y+=r.uniform(-2,2)
+        bright=bool(awakened) or r.random()<.055
+        warm=bool(awakened) or r.random()<.44
+        size=1.0+r.random()**2*1.6+(1.1 if bright else 0)
+        color=(255,220,155) if warm else (202,221,255)
+        if bright:
+            color=(255,241,192) if warm else (233,244,255)
+        glow=5.0+size*1.4
+        gd.ellipse((x-glow,y-glow,x+glow,y+glow),fill=(83,61,33) if warm else (48,76,122))
+        d.ellipse((x-size,y-size,x+size,y+size),fill=(*color,255))
+        if bright and r.random()<.28:
+            length=size*2.35
+            d.line((x-length,y,x+length,y),fill=(*color,160),width=1)
+            d.line((x,y-length,x,y+length),fill=(*color,160),width=1)
+            d.ellipse((x-.9,y-.9,x+.9,y+.9),fill=(255,255,255,255))
+    img=ImageChops.screen(img,glows.filter(ImageFilter.GaussianBlur(7)))
+    return Image.alpha_composite(img.convert('RGBA'),core).convert('RGB')
+
+
+def snapshot(stars,stats,phase,day,preview=False):
+    img=Image.new('RGB',SIZE,'#060914')
+    glow=Image.new('RGB',SIZE,'#060914');g=ImageDraw.Draw(glow)
+    g.ellipse((255,160,1345,705),fill='#18253e')
+    g.ellipse((490,260,1110,590),fill='#332d35')
+    glow=glow.filter(ImageFilter.GaussianBlur(120));img=Image.blend(img,glow,.75);d=ImageDraw.Draw(img)
+    rng=random.Random(2027)
+    # Decorative distant dust is subdued and visually distinct from members.
+    for _ in range(430):
+        x,y=rng.uniform(40,1560),rng.uniform(40,860)
+        shade=rng.randrange(35,91)
+        d.ellipse((x,y,x+1,y+1),fill=(shade,shade+12,shade+33))
+    img=celestial_year(img,stars)
+    d=ImageDraw.Draw(img)
+    d.rectangle((35,35,1565,865),outline='#76664c',width=1)
+    def text(line,y,f,fill):
+        d.text((800,y),line,font=f,anchor='mm',fill=fill)
+    text('B L A C K   P Y T H O N   D E V S',79,font(18),GOLD)
+    text('The Sky We Share',145,font(53,True),'#f3e5c7')
+    text('Every light belongs to this sky.' if phase=='gathering' else 'Happy New Year, Black Python Devs.',699,font(36,True),'#f3e5c7')
     text(f"{stats['stars']:,} stars   ·   {stats['awakened']:,} awakened   ·   {stats['encounters']:,} encounters   ·   {stats['connections']:,} connections",
-         759,font(23),"#c9d0df")
-    text(f"{day}   /   "+("SIMULATED PREVIEW" if preview else {"gathering":"THE GATHERING","living":"THE LIVING UNIVERSE","eternal":"THE ETERNAL SKY"}[phase]),818,font(15),"#a2aac0")
-    output=BytesIO();img.save(output,"PNG");return output.getvalue()
+         759,font(23),'#c9d0df')
+   
+    output=BytesIO();img.save(output,'PNG');return output.getvalue()

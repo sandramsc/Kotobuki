@@ -16,7 +16,7 @@
   function paint() {
     const playing = !sound.paused && !sound.ended;
     button.textContent = playing ? '♫' : '♪';
-    button.title = (playing ? 'Pause' : 'Play') + ' Midnight Bounce — AI-generated for The Sky We Share';
+    button.title = (playing ? 'Pause' : 'Play') + ' Midnight Bounce · Groovin’ into ’27';
     button.setAttribute('aria-label', button.title);
     button.setAttribute('aria-pressed', String(playing));
     button.style.color = playing ? '#f0d7a4' : '';
@@ -34,7 +34,7 @@
     try {
       if (!sound.getAttribute('src')) sound.src = '/sky-lofi.mp3?v=bounce1';
       await sound.play();
-      if (typeof window.notify === 'function') window.notify('Midnight Bounce · AI-generated for Black Python Devs');
+      if (typeof window.notify === 'function') window.notify('Midnight Bounce · Groovin’ into ’27');
     } catch (error) {
       sound.pause();
       paint();

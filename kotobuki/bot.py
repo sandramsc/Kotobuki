@@ -13,8 +13,7 @@ LOG=logging.getLogger(__name__)
 NO_MENTIONS=discord.AllowedMentions.none()
 GOLD=0xC5A572
 GATHERING=("Somewhere among these stars is a light that belongs to you.\n\n"
-           "You don't need to be the loudest voice in the room. You are already part of our universe.\n\n"
-           "Watch our shared sky gather as the new year approaches. Star discovery and connections unlock at midnight.")
+           "Watch our shared sky gather as the new year approaches.")
 NEW_YEAR=("Some of us arrived years ago.\nSome of us only just found our way here.\n"
           "Some shine loudly. Others shine quietly.\n\nBut every light belongs to this sky.\n\n"
           "**Happy New Year, Black Python Devs.**")
@@ -38,15 +37,9 @@ class Portal(discord.ui.View):
 def make_embed(phase, stats, config, preview=False):
     title="The Sky We Share" if phase=="gathering" else "Happy New Year, Black Python Devs"
     description=GATHERING if phase=="gathering" else NEW_YEAR
-    if phase=="gathering":
-        target=int(config.target.timestamp())
-        description+=f"\n\nOur next chapter begins <t:{target}:R>."
     if phase=="eternal":description+="\n\nThe sky remains as our community keepsake."
     embed=discord.Embed(title=("PREVIEW · " if preview else "")+title,description=description,color=GOLD)
-    for label,key in [("Stars in our universe","stars"),("Stars awakened","awakened"),("Unexpected encounters","encounters"),
-                      ("Light exchanged","waves"),("New connections","connections")]:
-        value=stats[key]+stats["lights"] if key=="waves" else stats[key]
-        embed.add_field(name=label,value=f"{value:,}",inline=True)
+   
     embed.set_image(url="attachment://kotobuki-sky.png")
     embed.set_footer(text="KOTOBUKI · THE SKY WE SHARE · BLACK PYTHON DEVS")
     return embed
