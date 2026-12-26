@@ -320,7 +320,8 @@ Built for the Black Python Devs Welcome Team.
 
 ## License
 
-See the repository's `LICENSE` file, if supplied, for the applicable terms. The documentation does not assign a new licence to the code, community logo or soundtrack.
+
+[![GitLicense](https://img.shields.io/badge/License-GNU-pink.svg)](https://github.com/sandramsc/Kotobuki/blob/main/LICENSE.md)
 
 ---
 
