@@ -36,7 +36,7 @@ Kotobuki turns a Discord channel into a doorway to a living galaxy. Every eligib
 
 Created for the transition into 2027, **The Sky We Share** begins as a rotating New Year countdown. At midnight in the campaign's configured time zone, the sky becomes an interactive space where members can find their own star, discover another member, exchange a wave or light, and turn a mutual connection into a real conversation in Discord.
 
-The project is a Discord bot **and** an embedded Activity. The experience opens inside Discord; a locally hosted Python web service supplies the interactive page and its APIs. The campaign was prepared against a real directory of 1,226 eligible stars; that count is dynamic, not a hard-coded community size. The illustration below is a simulated design preview, not live campaign statistics.
+The project is a Discord bot **and** an embedded Activity. The experience opens inside Discord; a locally hosted Python web service supplies the interactive page and its APIs. The campaign was prepared against a real directory of 1,226 eligible stars; that count is dynamic, not a hard-coded community size. The illustration below is a simulated design preview.
 
 <img width="1709" height="1066" alt="Screenshot 2026-12-26 at 19 57 29" src="https://github.com/user-attachments/assets/74aa1663-d1bb-4a5e-a848-71beb00202c4" />
 
