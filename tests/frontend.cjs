@@ -1,0 +1,33 @@
+// Headless DOM/canvas stubs verify client control flow; not a visual browser test.
+const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const root=path.join(__dirname,'..','kotobuki','web');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const ids=new Set([...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]));
+const js=fs.readFileSync(path.join(root,'app.js'),'utf8');
+const before=Date.UTC(2026,11,26,13),target=Date.UTC(2026,11,31,23);
+function harness(config,fetch,stored=null){
+ let frames=[],now=0,draws=0,date=before;
+ const noop=()=>{};const ctx=new Proxy({createRadialGradient:()=>({addColorStop:noop}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4).fill(255)}),drawImage:()=>draws++},{get:(o,k)=>k in o?o[k]:noop,set:(o,k,v)=>(o[k]=v,true)});
+ function elem(tag='div'){let classes=new Set();return {tag,style:{},clientWidth:1200,clientHeight:550,children:[],textContent:'',value:'',open:false,classList:{add(x){classes.add(x)},remove(x){classes.delete(x)},toggle(x,on){if(on===undefined)on=!classes.has(x);on?classes.add(x):classes.delete(x)},contains(x){return classes.has(x)}},setAttribute:noop,addEventListener(n,f){if(n==='click')this.clickHandler=f;else this[n]=f},getContext:()=>ctx,append(...args){this.children.push(...args)},replaceChildren(...args){this.children=args},getBoundingClientRect:()=>({left:0,top:0}),focus:noop,showModal(){this.open=true},close(){this.open=false},toDataURL:()=>'data:image/png;base64,abc',click(){return this.clickHandler?.()}}}
+ const els=Object.fromEntries([...ids].map(id=>[id,elem()]));els.stage.parentElement=elem();
+ class FakeDate extends Date{static now(){return date}}
+ const context={console,Date:FakeDate,window:{KOTOBUKI_CONFIG:{timezone:'Europe/Berlin',...config}},document:{getElementById:id=>{if(!els[id])throw Error('Missing id: '+id);return els[id]},createElement:elem,createTextNode:x=>x},localStorage:{getItem:()=>stored,setItem:noop},matchMedia:()=>({matches:false}),devicePixelRatio:1,ResizeObserver:class{observe(){}},requestAnimationFrame:f=>frames.push(f),performance:{now:()=>now},setTimeout:()=>0,clearTimeout:noop,setInterval:noop,confirm:()=>true,navigator:{clipboard:{writeText:async()=>{}}},location:{search:'',reload:noop},history:{replaceState:noop},URLSearchParams,Image:class{},crypto:{randomUUID:()=>String(Math.random())},fetch};
+ vm.createContext(context);vm.runInContext(js,context);return {els,run:x=>vm.runInContext(x,context),frame:t=>{now=t;frames.shift()(now)},draws:()=>draws,setDate:t=>{date=t}}
+}
+const tick=()=>new Promise(r=>setImmediate(r));
+(async()=>{
+ let {els,run,frame,draws}=harness({demo:true},undefined,JSON.stringify({phase:'living',discovered:[],waved:[],light:[],connected:[],tz:'Europe/Berlin'}));
+ assert.equal(run('stars.length'),2000);assert.equal(run('new Set(stars.map(s=>s.handle)).size'),2000);assert.equal(run('zoneTarget("Europe/Berlin")'),target);assert.equal(run('phase()'),'gathering');assert(els.stage.classList.contains('countdown'));assert(!els.digits.classList.contains('hidden'));frame(16);assert(draws()>0);
+ els.discoverBtn.onclick();assert(els.lockedDialog.open);assert.equal(run('state.discovered.length'),0);els.lockedDialog.close();els.sky.pointerdown({clientX:560,clientY:240,pointerType:'mouse'});assert(els.lockedDialog.open);assert.equal(run('pointer.on'),false);
+ els.phaseSelect.onchange({target:{value:'living'}});assert.equal(run('phase()'),'living');assert(!els.stage.classList.contains('countdown'));assert.equal(els.phaseLabel.textContent,'THE ETERNAL SKY');assert(!ids.has('constellationBtn'));
+ els.findBtn.onclick();assert.equal(run('selected'),26);await els.profileActions.children[0].click();assert.equal(run('state.awakened'),true);
+ els.discoverBtn.onclick();assert.equal(run('state.discovered.length'),1);await els.profileActions.children[0].click();assert.equal(run('state.waved.length'),1);await els.profileActions.children[2].click();assert.equal(run('state.connected.length'),1);els.gatherBtn.onclick();assert(run('gatherUntil')>0);els.deskBtn.onclick();assert.equal(els.announcementStats.children.length,5);await els.previewReveal.onclick();assert(run('!!sequence'));frame(13000);assert(els.narration.textContent.length);els.skipBtn.onclick();assert.equal(run('sequence'),null);els.searchBtn.onclick();assert(els.searchResults.children.length);
+ // Live server mock: prior to midnight only aggregate stats, not profiles; after midnight real roster and writes.
+ const data={stars:[{id:'00000000aa',number:1,name:'Actual member',handle:'@real',mine:true,discoverable:false},{id:'00000001bb',number:2,name:null,handle:null,mine:false,discoverable:false}],me:'00000000aa',awakened:false,discoverable:false,discovered:[],waved:[],light:[],connected:[],incoming:[],my_stats:{waves_received:2,connections:1},stats:{stars:2,awakened:0,encounters:0,waves:2,lights:0,connections:1}};
+ const posted=[],calls=[];let h=harness({demo:false,server:true,target,server_now:before},async(url,opt)=>{calls.push(url);if(url==='/api/action'){posted.push(JSON.parse(opt.body));data.awakened=true;data.stats.awakened=1}return {ok:true,status:200,json:async()=>url==='/api/config'?{stats:data.stats,server_now:before}:data}});
+ await tick();assert.equal(h.run('N'),2);assert.equal(h.run('ME'),-1);assert(!calls.includes('/api/sky'));assert(h.run('stars.every(s=>s.id.startsWith("anon-"))'));h.els.findBtn.onclick();assert(h.els.lockedDialog.open);assert.equal(posted.length,0);
+ h.setDate(target+1000);h.run('refreshCountdown()');await tick();assert.equal(h.run('N'),2);assert.equal(h.run('ME'),0);assert.equal(h.run('stars[1].name'),'Quiet star 0002');assert.equal(h.run('myStats.waves_received'),2);h.els.findBtn.onclick();await h.els.profileActions.children[0].click();assert.equal(posted[0].action,'awaken');assert.equal(h.run('state.awakened'),true);h.frame(20);
+ // Local database-backed demo testing uses preview header; no real authentication.
+ let previewCalls=[];let demo=harness({demo:true,server:true,target,server_now:before},async(url,opt)=>{previewCalls.push({url,opt});return {ok:true,status:200,json:async()=>url==='/api/config'?{stats:data.stats,server_now:before}:data}});await tick();assert(!previewCalls.some(x=>x.url==='/api/sky'));demo.els.phaseSelect.onchange({target:{value:'living'}});await tick();assert(previewCalls.some(x=>x.url==='/api/sky'&&x.opt.headers['X-Kotobuki-Preview']==='1'));assert.equal(demo.run('myStats.connections'),1);
+ console.log('PASS: countdown default, locked click popup, post-midnight real roster and API dispatch, local preview, all remaining actions and convergence.');
+})().catch(err=>{console.error(err);process.exitCode=1});

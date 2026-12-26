@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a14">
+<meta name="description"
+      content="The Sky We Share — Celebrating 2027 together.">
+
+<title>The Sky We Share</title>
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="The Sky We Share">
+    <span class="brand-mark">✧</span>
+    <span class="brand-type"
+          style="font-size:15px; letter-spacing:0.02em;">
+      The Sky We Share
+    </span>
+  </a>
+
+  <div class="community-mark">
+    <span class="bpd-dot"></span>
+    BLACK PYTHON DEVS
+    <span class="edition"> / 2027</span>
+  </div>
+
+  <button class="subtle header-button hidden" id="logoutBtn">
+    Sign out
+  </button>
+
+  <button class="subtle header-button" id="deskBtn">
+    <span class="desk-symbol">◫</span> Campaign desk
+  </button>
+</header>
+
+<main>
+<section class="experience" aria-label="Interactive community galaxy">
+  <div class="stage countdown" id="stage">
+
+    <canvas id="sky"
+            aria-label="Animated community galaxy"></canvas>
+
+    <div class="stage-shade"></div>
+
+    <div class="countdown-head" id="countdownHead">
+      <div>BLACK PYTHON DEVS PRESENTS</div>
+      <h1>The Sky We Share</h1>
+    </div>
+    <div class="countdown-bottom" id="countdownBottom"><p id="countdownLine">Two thousand lights. One shared tomorrow.</p><button class="subtle countdown-find" id="countdownFind">✦ Find my star <span>· JAN 1</span></button></div>
+    <div class="login-gate hidden" id="loginGate"><div class="eyebrow">WELCOME TO KOTOBUKI</div><h2>Every light belongs.</h2><button class="close-x gate-close" id="closeGate" aria-label="Close sign-in">×</button><p id="gateMessage">Sign in with Discord to discover your place in the BPD universe. Your identity stays private unless you choose to share it.</p><a class="primary" href="/auth/discord" id="loginLink">✦ Continue with Discord</a><p class="fineprint">Membership verification only. No individual pings or posts.</p></div>
+    <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+    <div class="intro" id="intro">
+      <div class="eyebrow"><span class="phase-dot"></span><span id="phaseLabel">THE GATHERING</span></div>
+      <h1>The sky<br>we <em>share.</em></h1>
+      <p>Every light is someone.<br>Every connection, a possibility.</p>
+      <p class="intro-small">Somewhere in this universe, a star belongs to you.</p>
+      <button class="primary" id="findBtn"><span>✦</span> Find my star</button>
+    </div>
+    <div class="sky-top" id="skyTop"><div class="sky-coordinate">CELESTIAL ATLAS <span>✧</span> BPD</div><div class="sky-meta"><span id="skyMode">GRAVITY ACTIVE</span><span class="tiny-divider"></span><span id="skyTotal">2,000 LIGHTS</span></div></div>
+    <div class="circle-caption" id="hoverLabel"></div>
+    <div class="clock" id="clock">
+      <div class="clock-label" id="clockLabel">UNTIL OUR NEXT CHAPTER</div>
+      <div class="digits" id="digits">
+        <div><strong id="dd">00</strong><small>DAYS</small></div><i>:</i>
+        <div><strong id="hh">00</strong><small>HOURS</small></div><i>:</i>
+        <div><strong id="mm">00</strong><small>MIN</small></div><i>:</i>
+        <div><strong id="ss">00</strong><small>SEC</small></div>
+      </div>
+      <div class="clock-zone" id="clockZone">01 JAN 2027 · EUROPE/BERLIN</div>
+      <button id="revealBtn" class="reveal-button hidden">▷ Experience the convergence</button>
+    </div>
+    <div class="cinematic hidden" id="cinematic"><div id="cinematicTag">THE CONVERGENCE</div><div id="narration" aria-live="polite"></div><button id="skipBtn" class="subtle">Skip to the living sky</button></div>
+    <div class="orbit-controls" id="orbitControls">
+      <button title="Zoom out" aria-label="Zoom out" id="zoomOut">−</button><button id="resetZoom" title="Reset zoom" aria-label="Reset zoom">1×</button><button title="Zoom in" aria-label="Zoom in" id="zoomIn">+</button>
+      <button id="motionBtn" title="Pause animation" aria-label="Pause animation">Ⅱ</button>
+    </div>
+    <div class="star-hint" id="starHint"><span>⌖</span> Move across the stars to draw them together. Click or tap to discover a member.</div>
+    <aside class="profile hidden" id="profile" aria-label="Selected member" aria-live="polite">
+      <button class="close-x" id="closeProfile" aria-label="Close member profile">×</button>
+      <div class="profile-label" id="profileLabel">CELESTIAL ENCOUNTER</div>
+      <div class="avatar-orbit"><div class="avatar" id="avatar"></div></div>
+      <h2 id="profileName">Your star</h2><p class="handle" id="profileHandle"></p>
+      <p class="profile-description" id="profileDescription"></p>
+      <div class="profile-actions" id="profileActions"></div>
+      <button class="text-button" id="nextStar">Discover another star <span>✧</span></button>
+    </aside>
+    <div class="toast hidden" id="toast" role="status"></div>
+  </div>
+  <div class="controlbar">
+    <button class="control" id="discoverBtn"><span class="control-icon">✴</span><span><b>Discover a star</b><small id="discoverHint">Meet someone unexpected</small></span></button>
+    <button class="control" id="gatherBtn"><span class="control-icon">◎</span><span><b>Gather the sky</b><small id="gatherHint">See all of us as one</small></span></button>
+    <button class="control" id="searchBtn"><span class="control-icon">⌕</span><span><b>Search the sky</b><small id="searchControlHint">Find a particular light</small></span></button>
+  </div>
+</section>
+<section class="stats" aria-label="Community campaign statistics" id="stats">
+  <div class="stats-intro"><span class="eyebrow"><span class="phase-dot"></span> OUR LIVING UNIVERSE</span><h2>Every light belongs.</h2><p>Every visit leaves a little light behind.</p></div>
+  <div class="stat"><strong id="starCount">2,000</strong><span>Stars in our universe</span></div>
+  <div class="stat"><strong id="awakenedCount">0</strong><span>Stars awakened</span></div>
+  <div class="stat"><strong id="encounterCount">0</strong><span>Unexpected encounters</span></div>
+  <div class="stat"><strong id="lightCount">0</strong><span>Light exchanged</span></div>
+  <div class="stat"><strong id="connectionCount">0</strong><span>New connections</span></div>
+</section>
+<footer style="display: none;">
+    <span>✧ &nbsp; KOTOBUKI · A NEW YEAR WITH BLACK PYTHON DEVS</span>
+    <span id="footerMode">Demo · simulated members</span>
+    <button class="text-button" id="snapshotBtn">Save a sky snapshot</button>
+</footer>
+</main>
+<dialog id="searchDialog" class="dialog"><form method="dialog" class="dialog-head"><div><div class="eyebrow">THE CELESTIAL ATLAS</div><h2>Find a light</h2></div><button class="close-x" aria-label="Close search">×</button></form>
+<p id="searchHint">Search simulated display names, handles or star numbers.</p><input id="searchInput" type="search" placeholder="Search the sky…" autocomplete="off"><div id="searchResults" class="search-results"></div></dialog>
+<dialog id="deskDialog" class="dialog desk"><form method="dialog" class="dialog-head"><div><div class="eyebrow">CAMPAIGN PREVIEW</div><h2>The observatory</h2></div><button class="close-x" aria-label="Close campaign desk">×</button></form>
+<p>Preview the countdown or New Year’s Day, prepare the Discord announcement and save a snapshot. All identities in this preview are simulated.</p>
+<div class="field"><label for="phaseSelect">Campaign time</label><select id="phaseSelect"><option value="auto">Live countdown / automatic</option><option value="gathering">Preview · The Gathering</option><option value="living">Preview · New Year’s Day</option></select></div>
+<div class="field"><label for="timezoneSelect">Countdown timezone</label><select id="timezoneSelect"><option value="Europe/Berlin">Berlin · CET</option><option value="UTC">UTC · Global</option><option value="America/New_York">New York · EST</option><option value="America/Los_Angeles">Los Angeles · PST</option><option value="Africa/Lagos">Lagos · WAT</option><option value="Africa/Johannesburg">Johannesburg · SAST</option><option value="Asia/Kolkata">Kolkata · IST</option><option value="Asia/Tokyo">Tokyo · JST</option><option value="Pacific/Auckland">Auckland · NZDT</option></select></div>
+<div class="desk-buttons"><button id="previewReveal" class="primary">▷ Preview convergence</button><button id="deskSnapshot" class="subtle">Download sky snapshot</button></div>
+<div class="announcement" id="announcement"><div class="announcement-header"><span class="brand-mark">✧</span><div><b>Kotobuki</b><small>DISCORD ANNOUNCEMENT PREVIEW</small></div></div><img id="announcementImage" alt="Rendered snapshot of the community galaxy"><h3 id="announcementTitle">The Sky We Share</h3><div id="announcementCopy"></div><div class="announcement-stats" id="announcementStats"></div><button class="subtle" id="copyAnnouncement">Copy announcement text</button></div>
+<p class="fineprint">The countdown always opens according to the real campaign date. Previewing January 1 is for local testing only. Real members cannot access star interactions before midnight.</p>
+</dialog>
+<dialog id="lockedDialog" class="dialog locked-dialog"><form method="dialog" class="dialog-head"><div class="eyebrow">THE GATHERING</div><button class="close-x" aria-label="Close countdown note">×</button></form><div class="locked-star">✧</div><h2>The stars are still getting dressed.</h2><p>They’re saving their sparkle for midnight. Come back on January 1 to find your light, discover a fellow BPD member and make the sky your own.</p><div class="locked-time" id="lockedTime"></div><form method="dialog"><button class="primary">I’ll see you in 2027 ✦</button></form></dialog>
+<script src="config.js"></script><script src="activity.js" defer></script><script src="app.js" defer></script>
+</body></html>

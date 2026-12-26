@@ -1,0 +1,1 @@
+Optional official community-owned logo: save a transparent PNG as logo.png in this directory. The convergence animation uses the logo alpha mask as a particle target, falling back to BPD lettering when absent. Optional DejaVuSerif.ttf and DejaVuSans.ttf can be added if licensed and available; the renderer will use system font fallbacks otherwise.
