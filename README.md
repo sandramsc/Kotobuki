@@ -41,6 +41,10 @@ The project is a Discord bot **and** an embedded Activity. The experience opens 
 
 <img width="1709" height="1066" alt="Screenshot 2026-12-26 at 19 57 29" src="https://github.com/user-attachments/assets/74aa1663-d1bb-4a5e-a848-71beb00202c4" />
 
+
+https://github.com/user-attachments/assets/4accca66-f877-489b-9c99-d0010f2885a2
+
+
 ---
 
 ## Features
