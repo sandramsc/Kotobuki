@@ -1,3 +1,4 @@
+<img width="1320" height="757" alt="Screenshot 2026-12-27 at 16 47 18" src="https://github.com/user-attachments/assets/35eaf775-b6eb-438d-aadc-7d0b310f6c04" />
 <div align="center">
 
 <h1 align="center">Kotobuki</h1>
