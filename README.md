@@ -1,4 +1,3 @@
-<img width="1320" height="757" alt="Screenshot 2026-12-27 at 16 47 18" src="https://github.com/user-attachments/assets/35eaf775-b6eb-438d-aadc-7d0b310f6c04" />
 <div align="center">
 
 <h1 align="center">Kotobuki</h1>
@@ -7,9 +6,8 @@
 
 <p align="center">
   <img width="280" height="300" alt="Screenshot 2026-12-26 at 22 39 51" src="https://github.com/user-attachments/assets/ea40d11e-903c-4b69-9d4a-9f52d792f14a" />
-
 </p>
-
+<img width="1320" height="757" alt="Screenshot 2026-12-27 at 16 47 18" src="https://github.com/user-attachments/assets/35eaf775-b6eb-438d-aadc-7d0b310f6c04" />
 <p align="center">
   <strong>An interactive New Year experience celebrating every light in the
   <a href="https://blackpythondevs.com">Black Python Devs</a> community.</strong>
